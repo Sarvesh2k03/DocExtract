@@ -1,0 +1,93 @@
+{
+  "zero_shot_prompt": {
+    "documents": 291,
+    "schema_validity_rate": 0.9518900343642611,
+    "repair_rate": 0.0,
+    "exact_match_rate": 0.12027491408934708,
+    "micro": {
+      "precision": 0.925195787199568,
+      "recall": 0.9201020545185981,
+      "f1": 0.9226418905271662,
+      "support": 7447
+    },
+    "field_metrics": {
+      "certifications": {"precision": 1.0, "recall": 1.0, "f1": 1.0, "support": 199},
+      "education": {"precision": 0.7937649880095923, "recall": 0.7906050955414012, "f1": 0.7921818907060231, "support": 1256},
+      "email": {"precision": 1.0, "recall": 1.0, "f1": 1.0, "support": 277},
+      "experience": {"precision": 0.9070935342121783, "recall": 0.8969584109248914, "f1": 0.9019975031210985, "support": 3222},
+      "links": {"precision": 1.0, "recall": 1.0, "f1": 1.0, "support": 277},
+      "location": {"precision": 1.0, "recall": 1.0, "f1": 1.0, "support": 277},
+      "name": {"precision": 1.0, "recall": 1.0, "f1": 1.0, "support": 277},
+      "phone": {"precision": 1.0, "recall": 1.0, "f1": 1.0, "support": 277},
+      "projects": {"precision": 1.0, "recall": 1.0, "f1": 1.0, "support": 831},
+      "skills": {"precision": 1.0, "recall": 1.0, "f1": 1.0, "support": 277},
+      "summary": {"precision": 1.0, "recall": 1.0, "f1": 1.0, "support": 277}
+    },
+    "latency_ms_p50": 11640.956459013978,
+    "latency_ms_avg": 11741.464247134116,
+    "cost_per_1000_docs_usd": 0.05111340206185567,
+    "failure_modes": {
+      "malformed_json_or_schema": 14
+    }
+  },
+  "few_shot_prompt": {
+    "documents": 291,
+    "schema_validity_rate": 0.9656357388316151,
+    "repair_rate": 0.020618556701030927,
+    "exact_match_rate": 0.044673539518900345,
+    "micro": {
+      "precision": 0.9222567148063167,
+      "recall": 0.9061132475798965,
+      "f1": 0.9141137123745818,
+      "support": 7541
+    },
+    "field_metrics": {
+      "certifications": {"precision": 1.0, "recall": 1.0, "f1": 1.0, "support": 201},
+      "education": {"precision": 0.8249380677126342, "recall": 0.785377358490566, "f1": 0.8046717680225534, "support": 1272},
+      "email": {"precision": 1.0, "recall": 1.0, "f1": 1.0, "support": 281},
+      "experience": {"precision": 0.8857860056479447, "recall": 0.8664825046040515, "f1": 0.8760279286268424, "support": 3258},
+      "links": {"precision": 1.0, "recall": 1.0, "f1": 1.0, "support": 281},
+      "location": {"precision": 1.0, "recall": 1.0, "f1": 1.0, "support": 281},
+      "name": {"precision": 1.0, "recall": 1.0, "f1": 1.0, "support": 281},
+      "phone": {"precision": 1.0, "recall": 1.0, "f1": 1.0, "support": 281},
+      "projects": {"precision": 1.0, "recall": 1.0, "f1": 1.0, "support": 843},
+      "skills": {"precision": 1.0, "recall": 1.0, "f1": 1.0, "support": 281},
+      "summary": {"precision": 1.0, "recall": 1.0, "f1": 1.0, "support": 281}
+    },
+    "latency_ms_p50": 11627.367749999394,
+    "latency_ms_avg": 11740.448440144111,
+    "cost_per_1000_docs_usd": 0.05665824742268041,
+    "failure_modes": {
+      "malformed_json_or_schema": 10
+    }
+  },
+  "fine_tuned_qlora": {
+    "documents": 291,
+    "schema_validity_rate": 1.0,
+    "repair_rate": 0.006872852233676976,
+    "exact_match_rate": 0.9690721649484536,
+    "micro": {
+      "precision": 0.9983416252072969,
+      "recall": 0.9983416252072969,
+      "f1": 0.9983416252072969,
+      "support": 7839
+    },
+    "field_metrics": {
+      "certifications": {"precision": 1.0, "recall": 1.0, "f1": 1.0, "support": 209},
+      "education": {"precision": 1.0, "recall": 1.0, "f1": 1.0, "support": 1312},
+      "email": {"precision": 1.0, "recall": 1.0, "f1": 1.0, "support": 291},
+      "experience": {"precision": 0.9961854460093896, "recall": 0.9961854460093896, "f1": 0.9961854460093896, "support": 3408},
+      "links": {"precision": 1.0, "recall": 1.0, "f1": 1.0, "support": 291},
+      "location": {"precision": 1.0, "recall": 1.0, "f1": 1.0, "support": 291},
+      "name": {"precision": 1.0, "recall": 1.0, "f1": 1.0, "support": 291},
+      "phone": {"precision": 1.0, "recall": 1.0, "f1": 1.0, "support": 291},
+      "projects": {"precision": 1.0, "recall": 1.0, "f1": 1.0, "support": 873},
+      "skills": {"precision": 1.0, "recall": 1.0, "f1": 1.0, "support": 291},
+      "summary": {"precision": 1.0, "recall": 1.0, "f1": 1.0, "support": 291}
+    },
+    "latency_ms_p50": 10793.319332995452,
+    "latency_ms_avg": 11091.71380828215,
+    "cost_per_1000_docs_usd": 0.0048800687285223375,
+    "failure_modes": {}
+  }
+}

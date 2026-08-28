@@ -1,0 +1,12 @@
+{
+  "n_examples": 1800,
+  "seed": 13,
+  "splits": {
+    "train": 1298,
+    "val": 211,
+    "test": 246,
+    "test_hard": 45
+  },
+  "source": "synthetic_template_v1",
+  "leakage_policy": "candidate ids are generated once, shuffled, and written to exactly one split; hard cases are reserved before train/val/test assignment"
+}

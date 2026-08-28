@@ -1,0 +1,330 @@
+{
+  "train": {
+    "rows": 1298,
+    "unique_ids": 1298,
+    "hard_cases": 133,
+    "field_coverage": {
+      "name": 1.0,
+      "email": 1.0,
+      "phone": 1.0,
+      "location": 1.0,
+      "links": 1.0,
+      "summary": 1.0,
+      "skills": 1.0,
+      "education": 1.0,
+      "experience": 1.0,
+      "projects": 1.0,
+      "certifications": 0.6533127889060092
+    },
+    "top_skills": [
+      [
+        "FastAPI",
+        671
+      ],
+      [
+        "PostgreSQL",
+        666
+      ],
+      [
+        "dbt",
+        665
+      ],
+      [
+        "MLOps",
+        662
+      ],
+      [
+        "NLP",
+        661
+      ],
+      [
+        "Streamlit",
+        661
+      ],
+      [
+        "GitHub Actions",
+        653
+      ],
+      [
+        "Tableau",
+        648
+      ],
+      [
+        "SQL",
+        648
+      ],
+      [
+        "Docker",
+        644
+      ],
+      [
+        "Spark",
+        644
+      ],
+      [
+        "Airflow",
+        643
+      ],
+      [
+        "LLM evaluation",
+        638
+      ],
+      [
+        "AWS",
+        632
+      ],
+      [
+        "Looker",
+        631
+      ]
+    ]
+  },
+  "val": {
+    "rows": 211,
+    "unique_ids": 211,
+    "hard_cases": 26,
+    "field_coverage": {
+      "name": 1.0,
+      "email": 1.0,
+      "phone": 1.0,
+      "location": 1.0,
+      "links": 1.0,
+      "summary": 1.0,
+      "skills": 1.0,
+      "education": 1.0,
+      "experience": 1.0,
+      "projects": 1.0,
+      "certifications": 0.6729857819905213
+    },
+    "top_skills": [
+      [
+        "PyTorch",
+        115
+      ],
+      [
+        "Looker",
+        114
+      ],
+      [
+        "Python",
+        112
+      ],
+      [
+        "Docker",
+        112
+      ],
+      [
+        "Spark",
+        110
+      ],
+      [
+        "Tableau",
+        109
+      ],
+      [
+        "GitHub Actions",
+        107
+      ],
+      [
+        "AWS",
+        107
+      ],
+      [
+        "LLM evaluation",
+        107
+      ],
+      [
+        "Pandas",
+        106
+      ],
+      [
+        "Airflow",
+        105
+      ],
+      [
+        "PostgreSQL",
+        105
+      ],
+      [
+        "NLP",
+        103
+      ],
+      [
+        "dbt",
+        101
+      ],
+      [
+        "SQL",
+        97
+      ]
+    ]
+  },
+  "test": {
+    "rows": 246,
+    "unique_ids": 246,
+    "hard_cases": 20,
+    "field_coverage": {
+      "name": 1.0,
+      "email": 1.0,
+      "phone": 1.0,
+      "location": 1.0,
+      "links": 1.0,
+      "summary": 1.0,
+      "skills": 1.0,
+      "education": 1.0,
+      "experience": 1.0,
+      "projects": 1.0,
+      "certifications": 0.7154471544715447
+    },
+    "top_skills": [
+      [
+        "Tableau",
+        139
+      ],
+      [
+        "LLM evaluation",
+        136
+      ],
+      [
+        "GitHub Actions",
+        133
+      ],
+      [
+        "AWS",
+        129
+      ],
+      [
+        "Python",
+        129
+      ],
+      [
+        "Docker",
+        127
+      ],
+      [
+        "PyTorch",
+        126
+      ],
+      [
+        "FastAPI",
+        124
+      ],
+      [
+        "SQL",
+        124
+      ],
+      [
+        "NLP",
+        124
+      ],
+      [
+        "Airflow",
+        123
+      ],
+      [
+        "Streamlit",
+        120
+      ],
+      [
+        "PostgreSQL",
+        119
+      ],
+      [
+        "Looker",
+        117
+      ],
+      [
+        "Spark",
+        116
+      ]
+    ]
+  },
+  "test_hard": {
+    "rows": 45,
+    "unique_ids": 45,
+    "hard_cases": 45,
+    "field_coverage": {
+      "name": 1.0,
+      "email": 1.0,
+      "phone": 1.0,
+      "location": 1.0,
+      "links": 1.0,
+      "summary": 1.0,
+      "skills": 1.0,
+      "education": 1.0,
+      "experience": 1.0,
+      "projects": 1.0,
+      "certifications": 0.7333333333333333
+    },
+    "top_skills": [
+      [
+        "Streamlit",
+        31
+      ],
+      [
+        "Docker",
+        28
+      ],
+      [
+        "Tableau",
+        26
+      ],
+      [
+        "PostgreSQL",
+        26
+      ],
+      [
+        "AWS",
+        26
+      ],
+      [
+        "Pandas",
+        25
+      ],
+      [
+        "GitHub Actions",
+        23
+      ],
+      [
+        "SQL",
+        23
+      ],
+      [
+        "FastAPI",
+        22
+      ],
+      [
+        "MLOps",
+        22
+      ],
+      [
+        "LLM evaluation",
+        22
+      ],
+      [
+        "scikit-learn",
+        21
+      ],
+      [
+        "dbt",
+        21
+      ],
+      [
+        "NLP",
+        20
+      ],
+      [
+        "Python",
+        19
+      ]
+    ]
+  },
+  "leakage_checks": {
+    "train__val": 0,
+    "test__train": 0,
+    "test__val": 0,
+    "test__test_hard": 0,
+    "test_hard__train": 0,
+    "test_hard__val": 0
+  }
+}

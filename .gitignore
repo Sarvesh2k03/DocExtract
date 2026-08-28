@@ -1,0 +1,24 @@
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.pytest_cache/
+
+# macOS
+.DS_Store
+
+# Generated / large artifacts
+mlx_data/
+results/adapters/
+
+# Secrets
+.env
+
+# Pre-training placeholder results (kept locally for reference, never published)
+results/_OLD_FAKE_PLACEHOLDER_DO_NOT_USE/

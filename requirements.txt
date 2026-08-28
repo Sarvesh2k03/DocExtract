@@ -1,0 +1,19 @@
+pydantic[email]>=2.8.0
+pandas>=2.2.0
+numpy>=1.26.0
+scikit-learn>=1.4.0
+matplotlib>=3.8.0
+PyYAML>=6.0.1
+fastapi>=0.115.0
+uvicorn>=0.30.0
+streamlit>=1.35.0
+python-multipart>=0.0.9
+
+# Training stack. Install in a CUDA-enabled Colab/T4/A100 runtime.
+torch>=2.3.0
+transformers>=4.43.0
+datasets>=2.20.0
+accelerate>=0.33.0
+peft>=0.12.0
+trl>=0.9.6
+bitsandbytes>=0.43.1
