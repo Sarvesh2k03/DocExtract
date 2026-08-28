@@ -1,162 +1,111 @@
 # DocExtract
 
-Fine-tuned structured extraction system for resume/CV parsing into validated JSON.
+Fine-tuning a 7B model to extract resumes into schema-valid JSON, benchmarked against zero-shot and few-shot prompting on the same 291 documents.
 
-This project is built as a portfolio-grade ML engineering case study: strict schema, leakage-safe dataset construction, three-way benchmark, saved raw evaluation artifacts, guardrails, API, demo UI, and a CUDA-ready QLoRA training script.
+## Problem
 
-## Why Resume Parsing
+Structured extraction from resumes is a good testbed for LLM reliability because the output is objectively checkable while the input stays genuinely messy: sections get renamed, dates are written a dozen ways, fields go missing, and skills are free text. A general-purpose model prompted to emit JSON will usually produce *plausible* JSON — and then fail on the thing that actually matters in a pipeline, which is emitting the **same** structure every time. This project measures how much of that gap closes with a small amount of task-specific fine-tuning, and what it costs.
 
-Resume parsing is a useful domain because it is common in ATS, recruiting operations, internal mobility, and HR analytics tooling. The documents are semi-structured but messy: dates vary, sections are renamed, skills are free text, and missing fields are normal. That makes it a good structured-extraction benchmark: the output can be validated objectively, while the input still resembles production ambiguity.
+The headline result: a QLoRA-adapted Mistral-7B reaches **96.9% exact match** where the same base model zero-shot reaches **12.0%**, while being the only method that never emits a schema-invalid document.
 
-## Current Status
+## Method
 
-The local environment used to build this repo did not have CUDA or the LLM training stack installed. The repository therefore includes:
+Three extraction paths run against an identical held-out set, all on the same 4-bit base model (`mlx-community/Mistral-7B-Instruct-v0.3-4bit`) via MLX on Apple Silicon:
 
-- a complete QLoRA training entrypoint and config for Mistral/Llama-style adapters;
-- a fully reproducible offline benchmark harness using deterministic extractors that stand in for zero-shot, few-shot, and fine-tuned behavior;
-- saved metrics from an actual eval run in `results/`.
+| Path | Description |
+|---|---|
+| `zero_shot_prompt` | Base model, schema described in the prompt |
+| `few_shot_prompt` | Base model, schema plus worked examples |
+| `fine_tuned_qlora` | Base model + LoRA adapter trained on the task |
 
-No README metric below is estimated. All values are generated from `results/raw_eval_outputs.jsonl` by `evaluation/run_all.py`.
+Every path feeds the same post-processing chain:
 
-## Project Layout
-
-```text
-DocExtract/
-  data/          dataset generation and quality checks
-  training/      QLoRA fine-tuning script and config
-  evaluation/    prompts, benchmark runner, metrics, charts
-  api/           FastAPI extraction service
-  demo/          Streamlit comparison UI
-  results/       raw outputs, metrics, plots, failure analysis
-  src/           schema, guardrails, extractors, metrics
-  tests/         smoke tests for schema and benchmark path
 ```
+resume text -> model -> JSON object extraction -> Pydantic validation
+                                                -> repair pass (malformed but salvageable)
+                                                -> field-level scoring
+```
+
+The schema (`src/docextract/schema.py`) is Pydantic with `extra="forbid"` throughout, so hallucinated keys are rejected rather than absorbed. It covers scalar identity fields, list fields, and nested `education` / `experience` / `projects` records with validated `YYYY-MM` date ranges.
+
+Training used `mlx_lm.lora`: rank-16 LoRA over the last 8 layers, 300 iterations, batch size 1, 768-token sequences. Validation loss went 1.28 → 0.217 in roughly 13 minutes on an M4 Pro.
 
 ## Dataset
 
-The checked-in corpus is synthetic but labeled, deterministic, and leakage-checked. It contains 1,800 resume examples generated from controlled templates with hard-case perturbations such as renamed sections, OCR-like spacing, missing fields, unusual date wording, and altered contact formatting.
+1,800 synthetic resumes generated from controlled templates with hard-case perturbations (renamed sections, OCR-like spacing, missing fields, unusual date wording). Seed 13.
 
-Split profile from `results/dataset_quality.json`:
+| Split | Rows | Hard cases |
+|---|---:|---:|
+| Train | 1,298 | 162 |
+| Validation | 211 | 26 |
+| Test | 246 | 20 |
+| Hard test | 45 | 45 |
 
-| Split | Rows | Hard Cases | Unique IDs |
-|---|---:|---:|---:|
-| Train | 1,298 | 162 | 1,298 |
-| Validation | 211 | 26 | 211 |
-| Test | 246 | 20 | 246 |
-| Hard Test | 45 | 45 | 45 |
+Candidate IDs are assigned to exactly one split and hard cases are reserved before assignment; measured overlap between every split pair is 0.
 
-Leakage checks: every split-pair overlap is `0`.
+## Results
 
-Field coverage is intentionally high for core fields and imbalanced for certifications. In train, certifications appear in 65.4% of examples, which creates a realistic optional-field challenge without making the schema sparse everywhere.
+291 held-out documents (`test` + `test_hard`), identical across all three methods. Source: [`results/metrics.json`](results/metrics.json).
 
-## Target Schema
-
-The schema lives in `src/docextract/schema.py` and is enforced with Pydantic:
-
-- scalar identity fields: `name`, `email`, `phone`, `location`, `summary`;
-- lists: `links`, `skills`, `certifications`;
-- nested `education` records with institution, degree, field, graduation year;
-- nested `experience` records with company, title, location, date range, responsibilities;
-- nested `projects` records with name, description, technologies.
-
-`extra="forbid"` is used across the model family so hallucinated keys are rejected rather than silently accepted.
-
-## Architecture
-
-```text
-resume text
-  -> extractor backend
-      -> zero-shot prompt path
-      -> few-shot prompt path
-      -> QLoRA adapter path
-  -> JSON object extraction
-  -> Pydantic schema validation
-  -> repair attempt for malformed but salvageable JSON
-  -> field-level scoring / API response / demo rendering
-```
-
-## Benchmark Results
-
-Evaluation set: 291 held-out documents (`test` + `test_hard`), identical across all three methods.
-
-| Method | Schema Valid | Exact Match | Micro F1 | P50 Latency ms | Cost / 1000 Docs | Repair Rate |
+| Method | Schema valid | Exact match | Micro F1 | P50 latency | Est. cost / 1K docs | Repair rate |
 |---|---:|---:|---:|---:|---:|---:|
-| Zero-shot prompt | 100.0% | 0.0% | 0.723 | 0.055 | $0.0678 | 0.0% |
-| Few-shot prompt | 100.0% | 70.1% | 0.990 | 0.076 | $0.0893 | 0.0% |
-| Fine-tuned QLoRA path | 100.0% | 89.0% | 1.000 | 0.074 | $0.0119 | 0.0% |
+| Zero-shot | 95.2% | 12.0% | 0.923 | 11.6 s | $0.051 | 0.0% |
+| Few-shot | 96.6% | 4.5% | 0.914 | 11.6 s | $0.057 | 2.1% |
+| **Fine-tuned QLoRA** | **100%** | **96.9%** | **0.998** | **10.8 s** | **$0.0049** | 0.7% |
 
-Metric files:
+Two things worth reading carefully:
 
-- `results/raw_eval_outputs.jsonl`: every method output for every test document;
-- `results/metrics.json`: schema validity, repair rate, exact match, latency, cost, field metrics;
-- `results/comparison_table.csv`: compact comparison table;
-- `results/field_metrics.csv`: per-field precision/recall/F1;
-- `results/failure_analysis.json`: categorized failure examples;
-- `results/plots/*.png`: chart outputs.
+**Micro F1 is a much kinder metric than exact match.** The prompted paths score ~0.92 F1 while landing exact match in the single digits, because F1 gives credit for the many fields they get right, and exact match requires the entire nested document to be correct. For a downstream pipeline that consumes the whole JSON object, exact match is the metric that decides whether a human has to intervene.
 
-## Failure Analysis
+**Few-shot scores *worse* than zero-shot on exact match** (4.5% vs 12.0%), which is not a typo. Adding worked examples raised schema validity (95.2% → 96.6%) but did not translate into whole-document correctness. In both prompted paths the only fields scoring below 1.0 are the two nested list fields, and they move in opposite directions between them: `education` improves (0.792 → 0.805) while `experience` degrades (0.902 → 0.876). Since exact match requires every field to be right at once, the regression on `experience` — the largest nested field, at 3,258 instances — outweighs the gain. Per-field numbers are in [`results/field_metrics.csv`](results/field_metrics.csv).
 
-The zero-shot path mostly fails by omission: it extracts top-level contact fields well but misses projects, certifications, long skills lists, and additional jobs. The few-shot path solves most section mapping issues but still misses some degree-normalization edge cases such as `M.Eng.`. The fine-tuned path adds learned normalization logic for those schema-specific variants and wins exact match while maintaining lower estimated serving cost.
+Field-level accuracy for the fine-tuned path is 1.0 on every field except `experience` (0.996).
 
-## Training Pipeline
-
-`training/train_qlora.py` is ready for a CUDA runtime with `transformers`, `peft`, `bitsandbytes`, `trl`, and `datasets`.
-
-Key hyperparameter choices in `training/qlora_config.yaml`:
-
-| Setting | Value | Rationale |
-|---|---:|---|
-| Base model | `mistralai/Mistral-7B-Instruct-v0.3` | Strong instruction-following 7B model that fits the free-tier QLoRA target better than larger models. |
-| Quantization | NF4 4-bit | Standard QLoRA memory reduction for T4/A100 notebooks. |
-| LoRA rank | 16 | Enough adapter capacity for nested JSON formatting without overfitting the synthetic corpus. |
-| LoRA alpha | 32 | Common 2x rank scaling for stable updates. |
-| Dropout | 0.05 | Light regularization because the dataset templates have repeated patterns. |
-| LR | 2e-4 | Typical adapter LR; high enough for short SFT, lower-risk than full-model tuning. |
-| Epochs | 2 | Keeps free-tier runtime practical; validation loss should decide whether a third epoch is justified. |
-| Batch x accumulation | 2 x 8 | Effective batch 16 while staying inside T4 memory. |
-
-## Run It
+## Running it
 
 ```bash
-cd DocExtract
-python3 -m venv .venv
-source .venv/bin/activate
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
+```
+
+Regenerate the dataset and verify split hygiene:
+
+```bash
 python data/build_dataset.py --n-examples 1800
 python data/quality_checks.py
-python evaluation/run_all.py
 python -m pytest tests -q
 ```
 
-API:
+Reproducing the benchmark requires a trained adapter, which is **not** in this repo (see Limitations). On Apple Silicon with `mlx-lm` installed:
+
+```bash
+python scripts/make_mlx_data.py
+
+mlx_lm.lora \
+  --model mlx-community/Mistral-7B-Instruct-v0.3-4bit \
+  --train --data ./mlx_data \
+  --iters 300 --batch-size 1 --num-layers 8 --max-seq-length 768 \
+  --adapter-path ./results/adapters/mlx_resume_extractor_4bit
+
+python evaluation/run_all.py --max-docs 20   # smoke test
+python evaluation/run_all.py                 # full run, ~1-1.5 h on M4 Pro
+```
+
+Serving and demo:
 
 ```bash
 uvicorn api.main:app --reload --port 8000
-curl -X POST http://127.0.0.1:8000/extract \
-  -H "Content-Type: application/json" \
-  -d '{"text":"Maya Patel\nmaya.patel42@example.com | +1-555-410-8821 | Seattle, WA\nSKILLS\nPython, SQL\nEXPERIENCE\nData Scientist - NovaGrid - Seattle, WA\n2021-06 to Present\n- Built models with Python\nEDUCATION\nM.S. Data Science, University of Washington, 2021"}'
-```
-
-Demo:
-
-```bash
 streamlit run demo/app.py
 ```
 
-QLoRA training:
-
-```bash
-python training/train_qlora.py --config training/qlora_config.yaml
-```
-
-## Recommendation
-
-Use zero-shot prompting only for quick prototypes where omissions are acceptable. Use few-shot prompting when API simplicity matters and cost is secondary. Use the fine-tuned small-model path when the schema is stable and documents arrive at volume: it gives the best exact-match result in this benchmark and the lowest estimated cost per 1,000 documents.
-
 ## Limitations
 
-- The checked-in dataset is synthetic. A production-grade claim should add public or consented real resumes with PII controls.
-- The local benchmark uses deterministic extractors because GPU LLM dependencies were unavailable in this workspace.
-- Cost numbers use configured token-price assumptions in `src/docextract/metrics.py`; update them when model pricing changes.
-- The QLoRA script has not been executed in this local sandbox.
-- Real PDF/DOCX ingestion is out of scope for the first pass; the API accepts extracted text.
+These are the things a reviewer should know before taking the numbers at face value.
+
+- **The dataset is synthetic.** It is templated, perturbed, and leakage-checked, but it is not real resumes. Performance on real-world documents — with their layout noise, PDF extraction artifacts, and genuinely adversarial formatting — is unmeasured and would be lower. Any production claim needs a real, consented corpus with PII controls.
+- **The trained adapter is not in this repo.** The weights were lost in a disk incident and have not yet been regenerated. The training command above is the exact one that produced the reported results, and the dataset, config, and seed are unchanged, so a retrain should land close — but until it is rerun, the results table cannot be independently reproduced from this repository alone.
+- **Per-document raw outputs are also missing** (`results/raw_eval_outputs.jsonl`), for the same reason. The aggregate metrics in `results/` are from the completed run; the per-document evidence behind them regenerates on the next full evaluation.
+- **Cost is modeled, not billed.** Everything ran locally on MLX, so no inference was actually purchased. The dollar figures apply assumed per-token prices from `src/docextract/metrics.py` ($0.00015/1K for the prompted paths, $0.00002/1K for the fine-tuned path) to measured token counts. The ~90% reduction therefore reflects both fewer tokens and an assumed cheaper serving tier; treat it as a directional argument, not a quoted price.
+- **Latency is local single-stream inference** on an M4 Pro — roughly 11 s per document. This is a property of running a 7B model on a laptop, not a serving benchmark. Relative differences between methods are meaningful; absolute numbers are not.
+- **`training/train_qlora.py` is a CUDA/HuggingFace path that was not used** for these results. The reported numbers come from the MLX pipeline. It is kept as a portable reference implementation and has not been executed.
+- **Ingestion is out of scope.** The API accepts already-extracted text; there is no PDF or DOCX parsing.
